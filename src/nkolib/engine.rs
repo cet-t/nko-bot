@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use crate::nkolib::candy::load_candies;
 
 /// "おちんこちんこ" -> ("おちんちん", 1), ("ちんちん", 1), ("おちんこ", 1), ("ちんこ", 2)
-pub fn calc(chars: &[char]) -> anyhow::Result<HashMap<String, usize>> {
+fn calc(chars: &[char]) -> anyhow::Result<HashMap<String, usize>> {
     if chars.is_empty() {
         anyhow::bail!("chars is empty")
     }

@@ -3,7 +3,7 @@ use moelle_sample::Choice;
 use seren_ex::{Context, code, reply, toolkit::Bool};
 use serenity::builder::CreateEmbed;
 
-use crate::nkolib::{POOL, calc, output};
+use crate::nkolib::{POOL, output};
 
 #[poise::command(slash_command, name_localized("ja", "んこ"))]
 pub async fn nko(

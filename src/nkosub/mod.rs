@@ -13,7 +13,7 @@ use serenity::{
 };
 
 use crate::{
-    nkolib::{POOL, calc, output},
+    nkolib::{POOL, output},
     nkosub::mgr::load_members,
 };
 
