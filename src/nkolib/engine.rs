@@ -34,3 +34,13 @@ pub fn calc(chars: &[char]) -> anyhow::Result<HashMap<String, usize>> {
 
     Ok(out)
 }
+
+pub fn output(chars: &[char]) -> anyhow::Result<Vec<String>> {
+    let res_raw = calc(chars)?;
+    let res: Vec<_> = res_raw
+        .iter()
+        .map(|(word, count)| format!("`{word}`: {count}"))
+        .collect();
+
+    Ok(res)
+}

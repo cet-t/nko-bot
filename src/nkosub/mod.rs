@@ -13,11 +13,11 @@ use serenity::{
 };
 
 use crate::{
-    nkolib::{self, POOL},
+    nkolib::{POOL, calc, output},
     nkosub::mgr::load_members,
 };
 
-pub async fn broadcast(ctx: &Http) -> anyhow::Result<()> {
+pub async fn stream(ctx: &Http) -> anyhow::Result<()> {
     for &id in load_members()?.keys() {
         let now = chrono::Local::now();
         let mut rng = Sfc32::from(now.timestamp_millis() as u32);
@@ -27,12 +27,7 @@ pub async fn broadcast(ctx: &Http) -> anyhow::Result<()> {
 
         let out = {
             let base: String = chs.iter().collect();
-
-            let res_raw = nkolib::calc(&chs)?;
-            let res: Vec<_> = res_raw
-                .iter()
-                .map(|(word, count)| format!("`{word}`: {count}"))
-                .collect();
+            let res = output(&chs)?;
 
             CreateEmbed::default()
                 .title(code!("{base}"))

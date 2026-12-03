@@ -1,15 +1,36 @@
-use std::{str::FromStr, time::Duration};
+use std::{str::FromStr, sync::Arc, time::Duration};
 
 use poise::FrameworkOptions;
-use seren_ex::{
-    CommandRegistration, CommonCommands, FrameworkConfig, PresenceOptions, SetupOptions,
-    StartOptions,
+use seren_ex::{CommandRegistration, FrameworkConfig, PresenceOptions, SetupOptions, StartOptions};
+use serenity::{
+    gateway::ActivityData, http::Http, model::user::OnlineStatus, prelude::GatewayIntents,
 };
-use serenity::{gateway::ActivityData, model::user::OnlineStatus, prelude::GatewayIntents};
+use tokio::time::sleep;
 
 mod commands;
 mod nkolib;
 mod nkosub;
+
+const NKO_STREAM_SCHEDULE: &str = "* * 0,9 * * * *";
+
+async fn stream_nko(http: Arc<Http>) {
+    let schedule = cron::Schedule::from_str(NKO_STREAM_SCHEDULE).unwrap();
+    let mut next_tick = schedule.upcoming(chrono::Utc).next().unwrap();
+
+    loop {
+        let now = chrono::Utc::now();
+        if now >= next_tick {
+            let _ = nkosub::stream(&http).await;
+
+            next_tick = schedule.upcoming(chrono::Utc).next().unwrap();
+        }
+
+        sleep(Duration::from_secs(
+            (next_tick - now).num_seconds().min(60) as u64
+        ))
+        .await;
+    }
+}
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -43,27 +64,13 @@ async fn main() -> anyhow::Result<()> {
 
                     let http = ctx.http.clone();
                     tokio::spawn(async move {
-                        let schedule = cron::Schedule::from_str("* * 0,9 * * * *").unwrap();
-                        let mut next_tick = schedule.upcoming(chrono::Utc).next().unwrap();
-                        loop {
-                            let now = chrono::Utc::now();
-                            if now >= next_tick {
-                                let _ = nkosub::broadcast(&http).await;
-
-                                next_tick = schedule.upcoming(chrono::Utc).next().unwrap();
-                            }
-
-                            tokio::time::sleep(Duration::from_secs(
-                                (next_tick - now).num_seconds().min(60) as u64,
-                            ))
-                            .await;
-                        }
+                        stream_nko(http).await;
                     });
 
                     Ok(())
                 })
             }),
-            common_commands: Some(CommonCommands::all()),
+            common_commands: None,
         },
     })
     .await?;

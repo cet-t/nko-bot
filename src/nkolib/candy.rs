@@ -6,7 +6,7 @@ pub const POOL: &[char] = &['お', 'ち', 'ん', 'こ', 'ま', 'う'];
 pub struct Candy {
     pub word: Vec<char>,
     #[allow(unused)]
-    pub point: u32,
+    pub point: i8,
 }
 
 pub fn load_candies() -> anyhow::Result<Vec<Candy>> {

@@ -1695,7 +1695,7 @@ dependencies = [
 [[package]]
 name = "seren-ex"
 version = "1.0.0-pre.1"
-source = "git+https://github.com/cet-t/serenity-template?rev=01b4779#01b47790f72a4084cae354a4c32dc73609e13e1b"
+source = "git+https://github.com/cet-t/serenity-template?rev=13a27a4#13a27a44dbfd0cbb3f5f91fe7705beb22fcafa73"
 dependencies = [
  "anyhow",
  "bitflags2",

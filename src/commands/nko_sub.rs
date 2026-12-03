@@ -21,7 +21,7 @@ pub async fn nko_leave(ctx: Context<'_>) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[poise::command(slash_command, name_localized("ja", "んこサブスク"))]
+#[poise::command(slash_command, name_localized("ja", "んこサブスク照会"))]
 pub async fn nko_status(ctx: Context<'_>) -> anyhow::Result<()> {
     let r = if let Some(ts) = nkosub::status(ctx.author().id.get()) {
         let dt = |ts_ms: i64| chrono::DateTime::from_timestamp(ts_ms, 0).map(|dt| dt.naive_local());
