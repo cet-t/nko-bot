@@ -11,7 +11,7 @@ mod commands;
 mod nkolib;
 mod nkosub;
 
-const NKO_STREAM_SCHEDULE: &str = "* * 0,9 * * * *";
+const NKO_STREAM_SCHEDULE: &str = "0 0 0,9 * * * *";
 
 async fn stream_nko(http: Arc<Http>) {
     let schedule = cron::Schedule::from_str(NKO_STREAM_SCHEDULE).unwrap();
@@ -22,13 +22,18 @@ async fn stream_nko(http: Arc<Http>) {
         if now >= next_tick {
             let _ = nkosub::stream(&http).await;
 
-            next_tick = schedule.upcoming(chrono::Utc).next().unwrap();
+            next_tick = schedule
+                .after(&chrono::Utc::now().max(next_tick))
+                .next()
+                .unwrap();
+            continue;
         }
 
-        sleep(Duration::from_secs(
-            (next_tick - now).num_seconds().min(60) as u64
-        ))
-        .await;
+        let wait = (next_tick - now)
+            .to_std()
+            .unwrap_or(Duration::ZERO)
+            .min(Duration::from_secs(60));
+        sleep(wait).await;
     }
 }
 
